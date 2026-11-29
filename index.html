@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta http-equiv="Content-Security-Policy"
+          content="
+          default-src 'none';
+          script-src 'self';
+          style-src 'self' 'unsafe-inline';
+          img-src 'none';
+          connect-src 'none';
+          font-src 'none';
+          media-src 'none';
+          object-src 'none';
+          frame-src 'none';
+          base-uri 'none';
+          form-action 'none';
+          ">
+
+    <title>HAWRAZ SYSTEMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #080b0f;
+            --panel: #0d1218;
+            --line: #27323d;
+            --muted: #788795;
+            --text: #e5ebf0;
+            --red: #b64b4b;
+            --green: #91b5a0;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Consolas, "Courier New", monospace;
+        }
+
+        #intro {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            background:
+                radial-gradient(
+                    ellipse at center,
+                    #18212b 0%,
+                    #0b1016 48%,
+                    #07090c 100%
+                );
+            animation: bootFade 1s ease-out both;
+        }
+
+        .boot-shell {
+            width: min(760px, 94vw);
+            position: relative;
+            padding: clamp(25px, 5vw, 55px);
+            border: 1px solid #293540;
+            background: rgba(10, 15, 21, .94);
+            box-shadow: 0 25px 100px rgba(0, 0, 0, .45);
+        }
+
+        .boot-top,
+        .boot-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 1.8px;
+        }
+
+        .boot-top {
+            padding-bottom: 17px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .boot-indicator {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--green);
+        }
+
+        .indicator-light {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px rgba(145, 181, 160, .5);
+            animation: indicatorPulse 2s ease-in-out infinite;
+        }
+
+        .brand-area {
+            text-align: center;
+            padding: clamp(35px, 8vh, 75px) 0 45px;
+        }
+
+        .brand-mark {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 22px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #805050;
+            color: #d18a8a;
+            font-size: 25px;
+            font-weight: bold;
+            letter-spacing: -2px;
+            position: relative;
+        }
+
+        .brand-mark::before {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            border: 1px solid rgba(182, 75, 75, .25);
+        }
+
+        .brand-name {
+            margin: 0;
+            color: #edf1f4;
+            font-size: clamp(38px, 8vw, 68px);
+            font-weight: 600;
+            letter-spacing: clamp(5px, 1.5vw, 13px);
+        }
+
+        .brand-subtitle {
+            margin-top: 13px;
+            color: #9aa8b5;
+            font-size: 11px;
+            letter-spacing: 4px;
+        }
+
+        .brand-divider {
+            width: 90px;
+            height: 2px;
+            margin: 25px auto 0;
+            background: var(--red);
+            box-shadow: 0 0 15px rgba(182, 75, 75, .35);
+        }
+
+        .boot-information {
+            border-top: 1px solid var(--line);
+            padding-top: 23px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            color: #aab6c0;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+        }
+
+        .boot-log {
+            display: grid;
+            gap: 11px;
+            min-height: 88px;
+        }
+
+        .boot-log-line {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            color: #9ba8b4;
+            animation: logAppear .35s ease-out both;
+        }
+
+        .log-status {
+            color: var(--green);
+            min-width: 35px;
+        }
+
+        .log-pending {
+            color: #c18b65;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 3px;
+            margin-top: 22px;
+            background: #26313a;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--red);
+            box-shadow: 0 0 12px rgba(182, 75, 75, .7);
+            animation: bootProgress 5.5s ease-in-out forwards;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            color: #697783;
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+
+        .boot-bottom {
+            margin-top: 27px;
+            padding-top: 15px;
+            border-top: 1px solid var(--line);
+        }
+
+        #visual {
+            display: none;
+        }
+
+        #shutdown {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            display: none;
+            overflow: hidden;
+            background: #000;
+            justify-content: center;
+            align-items: center;
+            color: #ddd;
+            text-align: center;
+        }
+
+        #shutdown.active {
+            display: flex;
+            animation: crtBackground 1.4s ease-in forwards;
+        }
+
+        #shutdown::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: white;
+            opacity: 0;
+            animation: crtFlash 1.4s ease-out forwards;
+        }
+
+        #shutdown::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 100%;
+            height: 5px;
+            transform: translateY(-50%) scaleX(0);
+            background: white;
+            box-shadow:
+                0 0 15px 8px white,
+                0 0 40px 18px rgba(255,255,255,.9),
+                0 0 90px 35px rgba(180,210,255,.7);
+            animation: crtLine 1.4s ease-in forwards;
+        }
+
+        #shutdown span {
+            position: relative;
+            z-index: 2;
+            font-size: clamp(13px, 3vw, 22px);
+            letter-spacing: 3px;
+        }
+
+        #blackout {
+            position: fixed;
+            inset: 0;
+            z-index: 15;
+            display: none;
+            background: #000;
+        }
+
+        #reveal {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
+            background: #080b0f;
+        }
+
+        #reveal h1 {
+            color: #e6e6e6;
+            letter-spacing: 3px;
+        }
+
+        #reveal p {
+            color: #999;
+            line-height: 2;
+        }
+
+        #reveal .brand {
+            margin-top: 30px;
+            color: #888;
+            letter-spacing: 4px;
+            font-size: 13px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes bootFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes indicatorPulse {
+            50% { opacity: .35; }
+        }
+
+        @keyframes logAppear {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bootProgress {
+            0% { width: 0%; }
+            25% { width: 24%; }
+            55% { width: 61%; }
+            80% { width: 83%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes crtFlash {
+            0% { opacity: 0; }
+            12% { opacity: 1; }
+            35% { opacity: .95; }
+            65% { opacity: .2; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes crtLine {
+            0% {
+                transform: translateY(-50%) scaleX(0);
+                height: 100vh;
+                opacity: 1;
+            }
+            25% {
+                transform: translateY(-50%) scaleX(1);
+                height: 100vh;
+                opacity: 1;
+            }
+            65% {
+                transform: translateY(-50%) scaleX(1);
+                height: 4px;
+                opacity: 1;
+            }
+            88% {
+                transform: translateY(-50%) scaleX(.015);
+                height: 4px;
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-50%) scaleX(0);
+                height: 1px;
+                opacity: 0;
+            }
+        }
+
+        @keyframes crtBackground {
+            0%, 75% { background: #fff; }
+            100% { background: #000; }
+        }
+
+        @media (max-width: 520px) {
+            .boot-shell {
+                padding: 24px 18px;
+            }
+
+            .boot-top,
+            .boot-bottom {
+                font-size: 8px;
+                letter-spacing: 1px;
+            }
+
+            .boot-log-line {
+                font-size: 9px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main id="intro">
+        <section class="boot-shell">
+
+            <header class="boot-top">
+                <span>HAWRAZ TECHNOLOGY DIVISION</span>
+                <div class="boot-indicator">
+                    <span class="indicator-light"></span>
+                    LOCAL SYSTEM
+                </div>
+            </header>
+
+            <div class="brand-area">
+                <div class="brand-mark">H</div>
+                <h1 class="brand-name">HAWRAZ</h1>
+                <div class="brand-subtitle">ADVANCED SYSTEMS</div>
+                <div class="brand-divider"></div>
+            </div>
+
+            <section class="boot-information">
+                <div class="section-heading">
+                    <span>SYSTEM INITIALIZATION</span>
+                    <span>BOOT SEQUENCE</span>
+                </div>
+
+                <div class="boot-log">
+                    <div class="boot-log-line">
+                        <span class="log-status">[ OK ]</span>
+                        <span>Local runtime initialized</span>
+                    </div>
+
+                    <div class="boot-log-line">
+                        <span class="log-status">[ OK ]</span>
+                        <span>Security module loaded</span>
+                    </div>
+
+                    <div class="boot-log-line">
+                        <span class="log-status log-pending">[ ... ]</span>
+                        <span>Preparing visual interface</span>
+                    </div>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"></div>
+                </div>
+
+                <div class="progress-label">
+                    <span>INITIALIZING</span>
+                    <span>PLEASE WAIT</span>
+                </div>
+            </section>
+
+            <footer class="boot-bottom">
+                <span>VERSION 1.0</span>
+                <span>OFFLINE SIMULATION</span>
+            </footer>
+
+        </section>
+    </main>
+
+    <canvas id="visual"></canvas>
+
+    <div id="shutdown">
+        <span>SYSTEM SHUTDOWN SIMULATION</span>
+    </div>
+
+    <div id="blackout"></div>
+
+    <main id="reveal">
+        <h1>IT WAS A JOKE!</h1>
+        <p>This was only a visual simulation.</p>
+        <p>Think twice before clicking unknown links.</p>
+        <div class="brand">HAWRAZ CYBER LAB</div>
+    </main>
+
+    <script src="Security/security.js" defer></script>
+    <script src="engine.js" defer></script>
+    <script src="app.js" defer></script>
+
+</body>
+</html>
